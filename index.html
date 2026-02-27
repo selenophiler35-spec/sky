@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SkyMine - Daily Mining</title>
+<style>
+  :root{--bg:#0b1020;--card:#121936;--accent:#22c55e;--muted:#94a3b8;--danger:#ef4444}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,Arial,Helvetica,sans-serif;background:radial-gradient(1200px 600px at 50% -200px,#1b245a,#0b1020);color:#fff}
+  header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#0f1533;border-bottom:1px solid #1f2a60;position:sticky;top:0}
+  .logo{display:flex;gap:10px;align-items:center}
+  .logo svg{width:36px;height:36px}
+  nav button{margin-left:8px}
+  .container{max-width:980px;margin:16px auto;padding:0 12px}
+  .card{background:linear-gradient(180deg,#141b44,#0f1533);border:1px solid #24307a;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+  h2{margin:6px 0 12px}
+  input,button,select{padding:10px 12px;border-radius:10px;border:1px solid #2b3aa0;background:#0b1020;color:#fff}
+  button{background:#1d4ed8;border:none;cursor:pointer;transition:.2s transform,.2s box-shadow}
+  button:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(29,78,216,.4)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+  .hidden{display:none}
+  .pill{display:inline-block;padding:4px 8px;border-radius:999px;background:#0b1020;border:1px solid #2b3aa0;color:#a5b4fc}
+  .ok{color:var(--accent)}
+  .danger{color:var(--danger)}
+  .mine-btn{font-size:18px;padding:14px 18px;background:linear-gradient(90deg,#22c55e,#16a34a)}
+  .progress{height:8px;background:#0b1020;border:1px solid #2b3aa0;border-radius:999px;overflow:hidden}
+  .bar{height:100%;width:0%;background:linear-gradient(90deg,#22c55e,#4ade80);transition:width .5s}
+  .avatar{width:64px;height:64px;border-radius:50%;background:#0b1020;border:2px solid #2b3aa0;object-fit:cover}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  footer{opacity:.7;text-align:center;padding:18px}
+</style>
+</head>
+<body>
+<header id="appHeader" class="hidden">
+  <div class="logo">
+    <svg viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0%" stop-color="#22c55e"/><stop offset="100%" stop-color="#4ade80"/></linearGradient></defs><circle cx="50" cy="50" r="46" fill="url(#g)"/><path d="M30 60 L50 20 L70 60 Z" fill="#0b1020"/></svg>
+    <div><strong>SkyMine</strong><div style="font-size:12px;color:var(--muted)">Daily Mining App</div></div>
+  </div>
+  <nav id="mainNav">
+    <button onclick="show('home')">Home</button>
+    <button onclick="show('mine')">Mine</button>
+    <button onclick="show('wallet')">Wallet</button>
+    <button onclick="show('withdraw')">Withdraw</button>
+    <button onclick="show('ref')">Referral</button>
+    <button onclick="show('profile')">Profile</button>
+    <button onclick="show('settings')">Settings</button>
+    <button id="adminBtn" class="hidden" onclick="show('admin')">Admin</button>
+    <button onclick="logout()">Logout</button>
+    <button onclick="show('home')">Home</button>
+    <button onclick="show('mine')">Mine</button>
+    <button onclick="show('wallet')">Wallet</button>
+    <button onclick="show('ref')">Referral</button>
+    <button onclick="show('profile')">Profile</button>
+    <button onclick="logout()">Logout</button>
+  </nav>
+</header>
+<div class="container">
+
+<section id="auth" class="card">
+  <h2>Login / Sign Up</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>Sign Up</h3>
+      <input id="su_user" placeholder="Username"/><br/><br/>
+      <input id="su_pass" type="password" placeholder="Password"/><br/><br/>
+      <input id="su_ref" placeholder="Referral (optional)"/><br/><br/>
+      <button onclick="signup()">Create Account</button>
+    </div>
+    <div class="card">
+      <h3>Login</h3>
+      <input id="li_user" placeholder="Username"/><br/><br/>
+      <input id="li_pass" type="password" placeholder="Password"/><br/><br/>
+      <button onclick="login()">Login</button>
+    </div>
+  </div>
+</section>
+
+<section id="home" class="card hidden">
+  <h2>Home</h2>
+  <div class="grid">
+    <div class="card">Welcome, <b id="h_user"></b><br/>Status: <span id="kyc_badge" class="pill">Unverified</span></div>
+    <div class="card">Balance: <b id="h_bal">0</b> SKY</div>
+    <div class="card">Mining Day: <b id="h_days">0</b>/10</div>
+  </div>
+</section>
+
+<section id="mine" class="card hidden">
+  <h2>Daily Mining</h2>
+  <p>Claim 2 SKY every 24 hours</p>
+  <div class="progress"><div id="mine_bar" class="bar"></div></div><br/>
+  <button id="mine_btn" class="mine-btn" onclick="mine()">⛏ Start Mining</button>
+  <p id="mine_timer" class="pill"></p>
+  <p id="mine_msg" class="pill"></p>
+</section>
+
+<section id="wallet" class="card hidden">
+  <h2>Wallet</h2>
+  <div class="grid">
+    <div class="card">Total: <b id="w_bal">0</b> SKY</div>
+    <div class="card">Receive Enabled After: 10 days & 20 SKY</div>
+    <button onclick="requestReceive()">Receive Tokens</button>
+    <p id="recv_msg"></p>
+  </div>
+  <h3>Transactions</h3>
+  <div id="tx_list" class="card"></div>
+</section>
+  <h2>Wallet</h2>
+  <div class="grid">
+    <div class="card">Total: <b id="w_bal">0</b> SKY</div>
+    <div class="card">Receive Enabled After: 10 days & 20 SKY</div>
+    <button onclick="requestReceive()">Receive Tokens</button>
+    <p id="recv_msg"></p>
+  </div>
+</section>
+
+<section id="withdraw" class="card hidden">
+  <h2>Withdraw</h2>
+  <p>Minimum: 20 SKY | Fee: 5 SKY | KYC required</p>
+  <button onclick="withdraw()">Request Withdraw</button>
+  <p id="wd_msg"></p>
+</section>
+
+<section id="ref" class="card hidden">
+  <h2>Referral</h2>
+  <p>Your Code: <b id="ref_code"></b></p>
+  <p>Invite friends and earn bonus points.</p>
+</section>
+
+<section id="profile" class="card hidden">
+  <h2>Profile</h2>
+  <div class="row">
+    <img id="avatar" class="avatar" src=""/>
+    <input type="file" onchange="setAvatar(this)"/>
+  </div>
+  <br/>
+  <button onclick="startKYC()">Complete KYC</button>
+  <p id="kyc_msg"></p>
+</section>
+
+</div>
+<section id="admin" class="card hidden">
+  <h2>Admin Panel</h2>
+  <div class="grid">
+    <div class="card">All Users<br/><div id="admin_users"></div></div>
+  </div>
+</section>
+
+<section id="settings" class="card hidden">
+  <h2>Settings</h2>
+  <div class="grid">
+    <div class="card">Change Username (demo)<br/><input id="set_name" placeholder="New name"/><br/><br/><button onclick="changeName()">Update</button></div>
+    <div class="card">App Theme (demo)<br/><select id="theme" onchange="setTheme()"><option value="dark">Dark</option><option value="light">Light</option></select></div>
+  </div>
+</section>
+<footer>Demo app – UI simulation only</footer>
+<script>
+  const KEY='skymine_users';
+  let current=null;
+  const $=id=>document.getElementById(id);
+  const getUsers=()=>JSON.parse(localStorage.getItem(KEY)||'{}');
+  const setUsers=u=>localStorage.setItem(KEY,JSON.stringify(u));
+
+  function show(id){['home','mine','wallet','ref','profile'].forEach(s=>$(s).classList.add('hidden'));$(id).classList.remove('hidden');render();}
+  function signup(){const u=$('su_user').value.trim();const p=$('su_pass').value; const r=$('su_ref').value.trim(); if(!u||!p) return alert('Fill fields'); const users=getUsers(); if(users[u]) return alert('User exists'); users[u]={pass:p,bal:0,days:0,lastMine:0,kyc:false,avatar:'',ref:u.slice(0,4)+Math.floor(Math.random()*9999),tx:[]}; if(r){ Object.keys(users).forEach(k=>{ if(users[k].ref===r){ users[k].bal+=1; users[k].tx.push({t:'Referral Bonus +1 SKY',d:new Date().toLocaleString()}); } }); }
+ setUsers(users); alert('Account created. Thanks for creating account!'); current=u; $('auth').classList.add('hidden'); $('appHeader').classList.remove('hidden'); if(u==='admin') $('adminBtn').classList.remove('hidden'); show('home');}
+  function login(){const u=$('li_user').value.trim();const p=$('li_pass').value; const users=getUsers(); if(!users[u]||users[u].pass!==p) return alert('Invalid'); current=u; $('auth').classList.add('hidden'); $('appHeader').classList.remove('hidden'); show('home');}
+  function logout(){current=null; location.reload();}
+
+  function mine(){const users=getUsers(); const me=users[current]; const now=Date.now(); const cd=24*60*60*1000; if(now-me.lastMine<cd){$('mine_msg').textContent='Mining cooldown active';return;} me.bal+=2; me.days+=1; me.lastMine=now; me.tx.push({t:'+2 SKY Mining',d:new Date().toLocaleString()}); setUsers(users); $('mine_msg').textContent='+2 SKY claimed successfully'; render();}
+
+  function requestReceive(){const users=getUsers(); const me=users[current]; if(me.days<10||me.bal<20){$('recv_msg').textContent='Need 10 days & 20 SKY';return;} if(!me.kyc){$('recv_msg').textContent='Complete KYC first';return;} me.bal-=5; setUsers(users); $('recv_msg').textContent='Tokens received (fee 5 SKY)'; render();}
+
+  function startKYC(){const users=getUsers(); const me=users[current]; me.kyc=true; setUsers(users); $('kyc_msg').textContent='KYC Verified'; render();}
+  function setAvatar(inp){const file=inp.files[0]; if(!file) return; const r=new FileReader(); r.onload=()=>{const users=getUsers(); users[current].avatar=r.result; setUsers(users); render();}; r.readAsDataURL(file);}  
+
+  function render(){ if(!current) return; const users=getUsers(); const me=users[current]; $('h_user').textContent=current; $('h_bal').textContent=me.bal; $('w_bal').textContent=me.bal; $('h_days').textContent=me.days; $('ref_code').textContent=me.ref; $('kyc_badge').textContent=me.kyc?'Verified':'Unverified'; $('kyc_badge').className='pill '+(me.kyc?'ok':''); $('avatar').src=me.avatar||''; const cd=24*60*60*1000; const passed=Date.now()-me.lastMine; const pct=Math.min(100,passed/cd*100); $('mine_bar').style.width=pct+'%'; const remain=Math.max(0,cd-passed); const h=Math.floor(remain/3600000); const m=Math.floor((remain%3600000)/60000); const s=Math.floor((remain%60000)/1000); $('mine_timer').textContent= remain?`Next mine in ${h}h ${m}m ${s}s`:'Ready to mine'; $('mine_btn').disabled=remain>0; }
+function tick(){render();}
+setInterval(tick,1000);
+function changeName(){const n=$('set_name').value.trim(); if(!n) return; const users=getUsers(); users[n]=users[current]; delete users[current]; current=n; setUsers(users); alert('Username updated'); render();}
+function setTheme(){const v=$('theme').value; document.body.style.background=v==='light'?'#e5e7eb':'radial-gradient(1200px 600px at 50% -200px,#1b245a,#0b1020)';}
+function withdraw(){const users=getUsers(); const me=users[current]; if(me.days<10||me.bal<20){$('wd_msg').textContent='Need 10 days & 20 SKY';return;} if(!me.kyc){$('wd_msg').textContent='Complete KYC first';return;} me.bal-=5; me.tx.push({t:'Withdraw Request (-5 SKY fee)',d:new Date().toLocaleString()}); setUsers(users); $('wd_msg').textContent='Withdraw requested'; render();}
+
+function renderTx(){const me=getUsers()[current]; const box=$('tx_list'); if(!box) return; box.innerHTML = me.tx.slice().reverse().map(x=>`<div class='pill'>${x.t} — ${x.d}</div>`).join('')||'No transactions';}
+
+const _render=render; render=function(){ _render(); renderTx(); const users=getUsers(); if(current==='admin'){ $('adminBtn').classList.remove('hidden'); const list=Object.keys(users).map(u=>`<div class='pill'>${u} — ${users[u].bal} SKY</div>`).join(''); $('admin_users').innerHTML=list; } }
+</script>
+</body>
+</html>
